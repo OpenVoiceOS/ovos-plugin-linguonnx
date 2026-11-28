@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.3a2](https://github.com/OpenVoiceOS/ovos-plugin-linguonnx/tree/0.3.3a2) (2026-11-28)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-plugin-linguonnx/compare/0.3.3a1...0.3.3a2)
+
+**Merged pull requests:**
+
+- docs: ajp is at langcodes distance 64 from ar, not 10 [\#33](https://github.com/OpenVoiceOS/ovos-plugin-linguonnx/pull/33) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.3.3a1](https://github.com/OpenVoiceOS/ovos-plugin-linguonnx/tree/0.3.3a1) (2026-09-26)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-plugin-linguonnx/compare/0.3.2a4...0.3.3a1)
