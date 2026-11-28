@@ -34,8 +34,9 @@ class LinguONNXLangDetectPlugin(LanguageDetector):
         That distance handles region and script subtags: ``ar-SA`` resolves to
         ``ar`` at distance 4, and ``en-GB`` to ``en-US`` at distance 5. It does
         not handle a member of a macrolanguage, because ``langcodes`` rates
-        such a member as a separate language: ``ajp`` is at distance 10 from
-        ``ar`` and ``yue`` at distance 64 from ``zh``. Of the 47 varieties
+        such a member as a separate language: ``arz`` is at distance 10 from
+        ``ar``, ``ajp`` at distance 64 from ``ar`` and ``yue`` at distance 64
+        from ``zh`` (``langcodes`` 3.5.1). Of the 47 varieties
         ``linguonnx`` knows, 27 stay above the threshold, so a raw variety tag
         is discarded and the session keeps its previous language.
         ``ovos_bidirectional_translation_plugin`` is stricter again and tests
