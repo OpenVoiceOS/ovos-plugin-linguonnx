@@ -37,7 +37,7 @@ class LinguONNXLangDetectPlugin(LanguageDetector):
         such a member as a separate language: ``arz`` is at distance 10 from
         ``ar``, ``ajp`` at distance 64 from ``ar`` and ``yue`` at distance 64
         from ``zh`` (``langcodes`` 3.5.1). Of the 47 varieties
-        ``linguonnx`` knows, 27 stay above the threshold, so a raw variety tag
+        ``linguonnx`` knows, 27 stay at or above the threshold, so a raw variety tag
         is discarded and the session keeps its previous language.
         ``ovos_bidirectional_translation_plugin`` is stricter again and tests
         the tag for exact membership of the configured languages.
