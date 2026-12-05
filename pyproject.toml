@@ -19,6 +19,11 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest"]
+# The network test loads a real model. linguonnx picks the tokenizer from
+# the model it routes to. With linguonnx's "opennmt" extra, the en->gl route
+# can use the OpenNMT-BPE model; without it, linguonnx routes to a Marian
+# model. The extra selects which model the test covers.
+network = ["pytest", "linguonnx[opennmt]"]
 
 [project.urls]
 Homepage = "https://github.com/OpenVoiceOS/ovos-plugin-linguonnx"
