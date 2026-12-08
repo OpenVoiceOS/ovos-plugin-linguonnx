@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.4a1](https://github.com/OpenVoiceOS/ovos-plugin-linguonnx/tree/0.3.4a1) (2026-12-08)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-plugin-linguonnx/compare/0.3.3a3...0.3.4a1)
+
+**Merged pull requests:**
+
+- fix: pass decode settings to linguonnx as one GenerationConfig [\#36](https://github.com/OpenVoiceOS/ovos-plugin-linguonnx/pull/36) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.3.3a3](https://github.com/OpenVoiceOS/ovos-plugin-linguonnx/tree/0.3.3a3) (2026-12-05)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-plugin-linguonnx/compare/0.3.3a2...0.3.3a3)
@@ -116,10 +124,6 @@
 **Merged pull requests:**
 
 - chore: rename to linguonnx [\#2](https://github.com/OpenVoiceOS/ovos-plugin-linguonnx/pull/2) ([JarbasAl](https://github.com/JarbasAl))
-
-## [0.0.0](https://github.com/OpenVoiceOS/ovos-plugin-linguonnx/tree/0.0.0) (2026-08-02)
-
-[Full Changelog](https://github.com/OpenVoiceOS/ovos-plugin-linguonnx/compare/41106e76d6c6c82cdf4729ec4df5fcbcfe3e4b80...0.0.0)
 
 
 
