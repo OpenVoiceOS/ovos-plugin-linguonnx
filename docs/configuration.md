@@ -81,6 +81,11 @@ what a real deployment sets.
 - `max_new_tokens`: output length cap per hop. Raise it for long input; the
   decode loop stops at the cap without warning.
 
+The plugin passes the decode keys (`num_beams`, `max_new_tokens`,
+`length_penalty`, `no_repeat_ngram_size`) to `linguonnx` as one
+`GenerationConfig`. You can also put them under a `generation` mapping; a flat
+key overrides the same key in that mapping.
+
 ## Size and fallback routing
 
 `max_model_mb` bounds the size of a single model a route may use. On its own

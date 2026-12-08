@@ -5,6 +5,7 @@ import pytest
 
 from ovos_plugin_linguonnx import LinguONNXTranslatePlugin
 from ovos_plugin_manager.language import OVOSLangTranslationFactory
+from linguonnx.translate.decode import GenerationConfig
 
 
 def make_mock_translator():
@@ -88,7 +89,11 @@ def test_config_passthrough_to_load_translator():
     mock_tx = make_mock_translator()
     with patch("linguonnx.load_translator", return_value=mock_tx) as mock_load:
         LinguONNXTranslatePlugin(dict(cfg)).translate("hi", "pt", "en")
-        mock_load.assert_called_once_with(**cfg)
+        expected = {k: v for k, v in cfg.items()
+                    if k not in ("num_beams", "max_new_tokens")}
+        expected["generation"] = GenerationConfig(num_beams=1,
+                                                  max_new_tokens=256)
+        mock_load.assert_called_once_with(**expected)
 
 
 def test_memory_bounding_keys_reach_load_translator():
@@ -112,7 +117,10 @@ def test_generation_and_routing_keys_reach_load_translator():
     mock_tx = make_mock_translator()
     with patch("linguonnx.load_translator", return_value=mock_tx) as mock_load:
         LinguONNXTranslatePlugin(dict(cfg)).translate("hi", "pt", "en")
-        mock_load.assert_called_once_with(**cfg)
+        mock_load.assert_called_once_with(
+            pivot_preference=["en", "es"], max_routes=5,
+            generation=GenerationConfig(length_penalty=1.2,
+                                        no_repeat_ngram_size=3))
 
 
 def test_every_load_translator_parameter_is_forwardable():
@@ -143,10 +151,37 @@ def test_every_load_translator_parameter_is_forwardable():
     # Every config key the plugin would forward, discovered by offering it
     # every parameter linguonnx accepts.
     plugin.config = {name: object() for name in accepted}
+    plugin.config["generation"] = {}
+    plugin.config["num_beams"] = 2
     forwarded = set(plugin.loader_kwargs)
     assert accepted - forwarded == set(), \
         f"load_translator parameters the plugin silently drops: " \
         f"{sorted(accepted - forwarded)}"
+
+
+def test_flat_decode_keys_build_a_generation_config_without_warnings():
+    """Flat mycroft.conf decode keys reach linguonnx as one GenerationConfig.
+
+    The real loader runs, with the registry stubbed out, so a deprecated
+    keyword anywhere in the call raises here.
+    """
+    import warnings
+
+    import linguonnx.translate as lt
+
+    captured = {}
+
+    class FakeTranslator:
+        def __init__(self, *args, **kwargs):
+            captured.update(kwargs)
+
+    plugin = LinguONNXTranslatePlugin({"num_beams": 2, "max_new_tokens": 50})
+    with patch.object(lt, "Translator", FakeTranslator), \
+            warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        plugin.translator
+    assert captured["generation"].num_beams == 2
+    assert captured["generation"].max_new_tokens == 50
 
 
 def test_unknown_config_keys_are_not_forwarded():
@@ -154,7 +189,8 @@ def test_unknown_config_keys_are_not_forwarded():
     with patch("linguonnx.load_translator", return_value=mock_tx) as mock_load:
         LinguONNXTranslatePlugin({"lang": "pt", "module": "x",
                                   "num_beams": 1}).translate("oi", "en")
-        mock_load.assert_called_once_with(num_beams=1)
+        mock_load.assert_called_once_with(
+            generation=GenerationConfig(num_beams=1))
 
 
 def test_max_model_mb_is_forwarded_to_load_translator():
@@ -238,7 +274,11 @@ def test_the_deployed_production_config_arrives_intact():
     mock_tx = make_mock_translator()
     with patch("linguonnx.load_translator", return_value=mock_tx) as mock_load:
         LinguONNXTranslatePlugin(dict(cfg)).translate("hi", "pt", "en")
-        mock_load.assert_called_once_with(**cfg)
+        expected = {k: v for k, v in cfg.items()
+                    if k not in ("num_beams", "max_new_tokens")}
+        expected["generation"] = GenerationConfig(num_beams=4,
+                                                  max_new_tokens=512)
+        mock_load.assert_called_once_with(**expected)
 
 
 def test_the_size_cap_keys_are_not_defaulted_when_unset():

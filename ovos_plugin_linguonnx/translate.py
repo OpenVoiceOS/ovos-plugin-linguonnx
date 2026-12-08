@@ -8,6 +8,10 @@ from ovos_plugin_manager.templates.language import LanguageTranslator
 DEFAULT_LANG = "en"
 
 
+DECODE_KEYS = ("num_beams", "max_new_tokens", "length_penalty",
+               "no_repeat_ngram_size")
+
+
 class LinguONNXTranslatePlugin(LanguageTranslator):
     """LanguageTranslator implementation backed by ``linguonnx``.
 
@@ -108,6 +112,9 @@ class LinguONNXTranslatePlugin(LanguageTranslator):
     ``max_new_tokens``
         Output length cap per hop, ``128`` by default. Raise it for long
         input; the decode loop stops at the cap without warning.
+    ``generation``
+        A mapping of the decode keys above. The plugin builds one linguonnx
+        ``GenerationConfig`` from it and the flat keys; a flat key wins.
 
     The translator is built on first use, so constructing this class never
     reads the disk or the network.
@@ -138,15 +145,22 @@ class LinguONNXTranslatePlugin(LanguageTranslator):
                        "include_noncommercial", "precision", "exclude_flagged",
                        "min_chrf", "model_cache_size", "max_loaded_mb",
                        "max_concurrent_translations",
-                       "num_beams", "max_new_tokens", "length_penalty",
-                       "no_repeat_ngram_size",
                        "max_model_mb", "oversize_fallback",
                        "count_cached_as_free",
                        # added after the list fell behind linguonnx: a user who
                        # set providers, to choose an ONNX execution provider,
                        # had it accepted from config and thrown away
                        "fetch_on_demand", "providers")
-        return {k: self.config[k] for k in passthrough if k in self.config}
+        kwargs = {k: self.config[k] for k in passthrough if k in self.config}
+        # mycroft.conf holds the decode keys flat or under a "generation"
+        # mapping; linguonnx takes them as one GenerationConfig.
+        decode = dict(self.config.get("generation") or {})
+        decode.update({k: self.config[k] for k in DECODE_KEYS
+                       if k in self.config})
+        if decode:
+            from linguonnx.translate.decode import GenerationConfig
+            kwargs["generation"] = GenerationConfig(**decode)
+        return kwargs
 
     # -- engine -----------------------------------------------------------
 
