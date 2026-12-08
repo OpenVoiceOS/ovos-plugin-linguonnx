@@ -5,7 +5,20 @@ import pytest
 
 from ovos_plugin_linguonnx import LinguONNXTranslatePlugin
 from ovos_plugin_manager.language import OVOSLangTranslationFactory
-from linguonnx.translate.decode import GenerationConfig
+from ovos_plugin_linguonnx.translate import _loader_takes_generation
+
+NEW_LOADER = _loader_takes_generation()
+needs_generation = pytest.mark.skipif(
+    not NEW_LOADER, reason="installed linguonnx load_translator has no "
+    "generation parameter (releases before 1.2.0a1, e.g. on Python 3.10)")
+
+
+def decode_kwargs(**decode):
+    """What the plugin passes to load_translator for these decode keys."""
+    if not NEW_LOADER:
+        return decode
+    from linguonnx.translate.decode import GenerationConfig
+    return {"generation": GenerationConfig(**decode)}
 
 
 def make_mock_translator():
@@ -91,8 +104,7 @@ def test_config_passthrough_to_load_translator():
         LinguONNXTranslatePlugin(dict(cfg)).translate("hi", "pt", "en")
         expected = {k: v for k, v in cfg.items()
                     if k not in ("num_beams", "max_new_tokens")}
-        expected["generation"] = GenerationConfig(num_beams=1,
-                                                  max_new_tokens=256)
+        expected.update(decode_kwargs(num_beams=1, max_new_tokens=256))
         mock_load.assert_called_once_with(**expected)
 
 
@@ -119,8 +131,7 @@ def test_generation_and_routing_keys_reach_load_translator():
         LinguONNXTranslatePlugin(dict(cfg)).translate("hi", "pt", "en")
         mock_load.assert_called_once_with(
             pivot_preference=["en", "es"], max_routes=5,
-            generation=GenerationConfig(length_penalty=1.2,
-                                        no_repeat_ngram_size=3))
+            **decode_kwargs(length_penalty=1.2, no_repeat_ngram_size=3))
 
 
 def test_every_load_translator_parameter_is_forwardable():
@@ -159,6 +170,7 @@ def test_every_load_translator_parameter_is_forwardable():
         f"{sorted(accepted - forwarded)}"
 
 
+@needs_generation
 def test_flat_decode_keys_build_a_generation_config_without_warnings():
     """Flat mycroft.conf decode keys reach linguonnx as one GenerationConfig.
 
@@ -184,13 +196,29 @@ def test_flat_decode_keys_build_a_generation_config_without_warnings():
     assert captured["generation"].max_new_tokens == 50
 
 
+@pytest.mark.parametrize("generation, bad", [
+    ([2], "generation"), ({"num_beams": 2, "beams": 3}, "beams")])
+def test_a_bad_generation_config_is_refused_at_construction(generation, bad):
+    with pytest.raises(ValueError, match=bad):
+        LinguONNXTranslatePlugin({"generation": generation})
+
+
+def test_generation_mapping_and_flat_keys_merge_flat_first():
+    mock_tx = make_mock_translator()
+    with patch("linguonnx.load_translator", return_value=mock_tx) as mock_load:
+        LinguONNXTranslatePlugin(
+            {"generation": {"num_beams": 3, "max_new_tokens": 64},
+             "num_beams": 1}).translate("oi", "en")
+        mock_load.assert_called_once_with(
+            **decode_kwargs(num_beams=1, max_new_tokens=64))
+
+
 def test_unknown_config_keys_are_not_forwarded():
     mock_tx = make_mock_translator()
     with patch("linguonnx.load_translator", return_value=mock_tx) as mock_load:
         LinguONNXTranslatePlugin({"lang": "pt", "module": "x",
                                   "num_beams": 1}).translate("oi", "en")
-        mock_load.assert_called_once_with(
-            generation=GenerationConfig(num_beams=1))
+        mock_load.assert_called_once_with(**decode_kwargs(num_beams=1))
 
 
 def test_max_model_mb_is_forwarded_to_load_translator():
@@ -276,8 +304,7 @@ def test_the_deployed_production_config_arrives_intact():
         LinguONNXTranslatePlugin(dict(cfg)).translate("hi", "pt", "en")
         expected = {k: v for k, v in cfg.items()
                     if k not in ("num_beams", "max_new_tokens")}
-        expected["generation"] = GenerationConfig(num_beams=4,
-                                                  max_new_tokens=512)
+        expected.update(decode_kwargs(num_beams=4, max_new_tokens=512))
         mock_load.assert_called_once_with(**expected)
 
 

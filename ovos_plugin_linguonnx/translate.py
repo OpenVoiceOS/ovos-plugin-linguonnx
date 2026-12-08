@@ -1,5 +1,8 @@
 """OVOS translation plugin wrapping the linguonnx offline translator."""
 
+import inspect
+from collections.abc import Mapping
+from functools import lru_cache
 from typing import Dict, Optional, Set
 
 from ovos_plugin_manager.templates.language import LanguageTranslator
@@ -10,6 +13,14 @@ DEFAULT_LANG = "en"
 
 DECODE_KEYS = ("num_beams", "max_new_tokens", "length_penalty",
                "no_repeat_ngram_size")
+
+
+@lru_cache(maxsize=None)
+def _loader_takes_generation() -> bool:
+    """linguonnx 1.2.0a1 takes ``generation=`` and deprecates the flat decode
+    keys; older releases (the only ones on Python 3.10) take only the flat keys."""
+    from linguonnx.translate import load_translator
+    return "generation" in inspect.signature(load_translator).parameters
 
 
 class LinguONNXTranslatePlugin(LanguageTranslator):
@@ -122,6 +133,15 @@ class LinguONNXTranslatePlugin(LanguageTranslator):
 
     def __init__(self, config: Optional[Dict] = None):
         super().__init__(config)
+        generation = self.config.get("generation")
+        if generation is not None:
+            if not isinstance(generation, Mapping):
+                raise ValueError("generation must be a mapping of "
+                                 + ", ".join(DECODE_KEYS))
+            for key in generation:
+                if key not in DECODE_KEYS:
+                    raise ValueError(f"unknown generation key {key!r}; "
+                                     "expected one of " + ", ".join(DECODE_KEYS))
         self._translator = None
         self._targets: Dict[str, Set[str]] = {}
 
@@ -157,9 +177,11 @@ class LinguONNXTranslatePlugin(LanguageTranslator):
         decode = dict(self.config.get("generation") or {})
         decode.update({k: self.config[k] for k in DECODE_KEYS
                        if k in self.config})
-        if decode:
+        if decode and _loader_takes_generation():
             from linguonnx.translate.decode import GenerationConfig
             kwargs["generation"] = GenerationConfig(**decode)
+        else:
+            kwargs.update(decode)
         return kwargs
 
     # -- engine -----------------------------------------------------------
