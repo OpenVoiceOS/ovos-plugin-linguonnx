@@ -77,6 +77,10 @@ what a real deployment sets.
   otherwise exempt every model there is and make the cap a no-op. Set it
   explicitly only to overrule that: `true` reads the cap as "do not download
   more than this", `false` as "do not load a model bigger than this".
+- `threads`: ONNX Runtime threads per model session, a non-negative integer;
+  `0` lets ONNX Runtime choose. The plugin passes it only to a `linguonnx`
+  release whose `load_translator` takes `threads`. With an older release the
+  plugin ignores the key.
 - `num_beams`: beam width. `1` is greedy and about 4x faster.
 - `max_new_tokens`: output length cap per hop. Raise it for long input; the
   decode loop stops at the cap without warning.

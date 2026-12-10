@@ -452,3 +452,42 @@ def test_wrong_section_key_never_reaches_load_translator():
         with pytest.raises(ValueError, match="translation_module"):
             OVOSLangTranslationFactory.create(config)
         mock_load.assert_not_called()
+
+
+def _fake_loader(with_threads):
+    captured = {}
+    if with_threads:
+        def load_translator(models=None, *, threads=0, **kwargs):
+            captured.update(kwargs, threads=threads)
+            return make_mock_translator()
+    else:
+        def load_translator(models=None, **kwargs):
+            captured.update(kwargs)
+            return make_mock_translator()
+    return load_translator, captured
+
+
+@pytest.mark.parametrize("with_threads", [True, False])
+def test_threads_reaches_only_a_loader_that_takes_it(with_threads):
+    import linguonnx
+    import linguonnx.translate as lt
+    from ovos_plugin_linguonnx import translate as plugin_mod
+
+    fake, captured = _fake_loader(with_threads)
+    plugin_mod._loader_takes_threads.cache_clear()
+    try:
+        with patch.object(lt, "load_translator", fake), \
+                patch.object(linguonnx, "load_translator", fake):
+            LinguONNXTranslatePlugin({"threads": 3}).translator
+    finally:
+        plugin_mod._loader_takes_threads.cache_clear()
+    if with_threads:
+        assert captured["threads"] == 3
+    else:
+        assert "threads" not in captured
+
+
+@pytest.mark.parametrize("bad", [-1, True, 2.0, "4"])
+def test_a_bad_threads_value_is_refused_at_construction(bad):
+    with pytest.raises(ValueError, match="threads"):
+        LinguONNXTranslatePlugin({"threads": bad})

@@ -23,6 +23,13 @@ def _loader_takes_generation() -> bool:
     return "generation" in inspect.signature(load_translator).parameters
 
 
+@lru_cache(maxsize=None)
+def _loader_takes_threads() -> bool:
+    """linguonnx releases after 1.3.2a1 take ``threads=``."""
+    from linguonnx.translate import load_translator
+    return "threads" in inspect.signature(load_translator).parameters
+
+
 class LinguONNXTranslatePlugin(LanguageTranslator):
     """LanguageTranslator implementation backed by ``linguonnx``.
 
@@ -123,6 +130,10 @@ class LinguONNXTranslatePlugin(LanguageTranslator):
     ``max_new_tokens``
         Output length cap per hop, ``128`` by default. Raise it for long
         input; the decode loop stops at the cap without warning.
+    ``threads``
+        ONNX Runtime threads per model session, a non-negative int; ``0``
+        lets ONNX Runtime choose. Passed only to a linguonnx whose
+        ``load_translator`` takes ``threads``; older releases ignore it.
     ``generation``
         A mapping of the decode keys above. The plugin builds one linguonnx
         ``GenerationConfig`` from it and the flat keys; a flat key wins.
@@ -142,6 +153,12 @@ class LinguONNXTranslatePlugin(LanguageTranslator):
                 if key not in DECODE_KEYS:
                     raise ValueError(f"unknown generation key {key!r}; "
                                      "expected one of " + ", ".join(DECODE_KEYS))
+        threads = self.config.get("threads")
+        if threads is not None and (isinstance(threads, bool)
+                                    or not isinstance(threads, int)
+                                    or threads < 0):
+            raise ValueError(f"threads must be a non-negative int, "
+                             f"not {threads!r}")
         self._translator = None
         self._targets: Dict[str, Set[str]] = {}
 
@@ -172,6 +189,8 @@ class LinguONNXTranslatePlugin(LanguageTranslator):
                        # had it accepted from config and thrown away
                        "fetch_on_demand", "providers")
         kwargs = {k: self.config[k] for k in passthrough if k in self.config}
+        if "threads" in self.config and _loader_takes_threads():
+            kwargs["threads"] = self.config["threads"]
         # mycroft.conf holds the decode keys flat or under a "generation"
         # mapping; linguonnx takes them as one GenerationConfig.
         decode = dict(self.config.get("generation") or {})
