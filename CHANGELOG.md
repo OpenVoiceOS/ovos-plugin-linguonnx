@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0a1](https://github.com/OpenVoiceOS/ovos-plugin-linguonnx/tree/0.4.0a1) (2026-12-10)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-plugin-linguonnx/compare/0.3.4a1...0.4.0a1)
+
+**Merged pull requests:**
+
+- feat: pass the threads config key to linguonnx [\#38](https://github.com/OpenVoiceOS/ovos-plugin-linguonnx/pull/38) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.3.4a1](https://github.com/OpenVoiceOS/ovos-plugin-linguonnx/tree/0.3.4a1) (2026-12-08)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-plugin-linguonnx/compare/0.3.3a3...0.3.4a1)
