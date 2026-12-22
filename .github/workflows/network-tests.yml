@@ -22,7 +22,7 @@ jobs:
     secrets: inherit
     with:
       # One version. This exercises the model path, not version compatibility;
-      # the pull-request matrix already covers 3.10 to 3.14.
+      # the pull-request matrix already covers 3.11 to 3.14.
       python_versions: '["3.11"]'
       install_extras: 'network'
       test_path: 'test'
