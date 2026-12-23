@@ -1,8 +1,24 @@
 # Language detection
+<!-- agent-hint
+covers: detection plugin keys and defaults, methods, models, variety collapse
+source: ovos_plugin_linguonnx/detect.py, ovos_plugin_linguonnx/__init__.py
+generated: no
+verify: python3 docs/check_examples.py
+see: errors.md, translation.md
+-->
 
-`LinguONNXLangDetectPlugin` (entry point `opm.lang.detect`, plugin id
-`ovos-lang-detect-plugin-linguonnx`) wraps `linguonnx.detect` as an OVOS
-language-detection plugin.
+`ovos-lang-detect-plugin-linguonnx` finds the language of a text.
+This page gives its keys, its methods and its models.
+
+```python
+from ovos_plugin_linguonnx import LinguONNXLangDetectPlugin
+
+detector = LinguONNXLangDetectPlugin({"collapse_varieties": False})
+print(detector.detect("bom dia"))
+print(detector.detect_probs("bom dia"))
+```
+
+## Configuration
 
 ```json
 {
@@ -11,67 +27,54 @@ language-detection plugin.
     "ovos-lang-detect-plugin-linguonnx": {
       "model": "glotlid-int8",
       "collapse_varieties": true,
-      "min_confidence": 0.0,
-      "lang": "en-US"
+      "min_confidence": 0.0
     }
   }
 }
 ```
 
-- `model`: `"glotlid-int8"` (default, quantized, 419 MB) or `"glotlid"`
-  (fp32, 1.68 GB). Both cover the same 2102 GlotLID labels; the int8 model
-  has no measured accuracy loss, so there is no reason to prefer the fp32
-  one unless you need it for some other purpose.
-- `collapse_varieties`: see [Language varieties](#language-varieties) below.
-- `min_confidence`: if the model's top confidence is below this, `detect()`
-  returns `self.config.get("lang", "en-US")` instead of the detected tag.
-  Default `0.0`, meaning no fallback ever triggers.
-- `lang`: the fallback tag used when `min_confidence` isn't met. Default
-  `"en-US"`.
+| Key | Default | Effect |
+|---|---|---|
+| `model` | `"glotlid-int8"` | The `linguonnx` detection model |
+| `collapse_varieties` | `true` | `detect()` reports the macrolanguage of a variety |
+| `min_confidence` | `0.0` | Below this score, `detect()` returns `lang` |
+| `lang` | `"en-US"` | The tag that `detect()` returns below `min_confidence` |
 
-For the models themselves, BCP-47 label mapping, hierarchical softmax, short
-text reliability and input limits, see `linguonnx`'s own
-[`docs/detect.md`](https://github.com/OpenVoiceOS/linguonnx/blob/dev/docs/detect.md).
+OVOS Plugin Manager fills `lang` from the top-level `lang` of `mycroft.conf`.
+
+## Methods
+
+| Method or property | Result |
+|---|---|
+| `detect(text)` | One language tag. It obeys `collapse_varieties` and `min_confidence` |
+| `detect_probs(text)` | Up to five tags with their probabilities. The two keys do not change this result |
+| `available_languages` | The tags of the model. This property loads the model |
+
+The plugin loads the model at the first use of one of these.
+The package also exports the class as `LanguageDetectorPlugin`.
+
+## Models
+
+`glotlid-int8` is the default.
+The `linguonnx` registry gives it 425 MB.
+`glotlid` is the fp32 export of the same model, at 1681 MB.
+
+`linguonnx` has other detection models, and some have other licences.
+Read [the model list](https://github.com/TigreGotico/linguonnx/blob/dev/docs/detect.md) before you change `model`.
 
 ## Language varieties
 
-GlotLID identifies individual language varieties, not macrolanguages.
-Casual Arabic text comes back as e.g. `ajp-Arab` (South Levantine) rather
-than `ar`, and some Chinese text comes back as `yue-Hani` (Cantonese)
-rather than `zh`.
+The default model labels single language varieties, such as South Levantine Arabic (`ajp`).
+OpenVoiceOS compares a detected tag with the languages that you enabled.
+A variety tag can fail that comparison, so the plugin reports the macrolanguage by default.
 
-`collapse_varieties` selects which of the two tags `detect()` returns.
-
-| Setting | South Levantine Arabic | Cantonese |
+| `collapse_varieties` | South Levantine Arabic | Cantonese |
 |---|---|---|
-| `true` (default) | `ar` | `zh-Hani` |
+| `true` | `ar` | `zh-Hani` |
 | `false` | `ajp-Arab` | `yue-Hani` |
 
-### Why the default collapses
+Set `false` when your code reads the variety, for example to log it or to route on it.
+Some labels, such as `arb` and `cmn`, give `ar` and `zh` with each setting.
 
-OVOS matches a language tag by `langcodes` tag distance, and it accepts a
-candidate below distance 10. `closest_lang` in `ovos-spec-tools` implements
-that rule. `disambiguate_lang` in `ovos-core` applies it to the
-`detected_lang` context key this plugin writes. `ovos-workshop` applies it to
-locale directories and to converse matchers.
-
-The threshold covers region and script subtags. `ar-SA` matches `ar` at
-distance 4. `pt-BR` matches `pt-PT` at distance 5. A regional dialect
-therefore needs no help from this plugin.
-
-The threshold does not cover a member of a macrolanguage, because `langcodes`
-rates such a member as a separate language. `ajp` is at distance 10 from `ar`.
-`arz` is at distance 10 from `ar`. `yue` is at distance 64 from `zh`. Of the
-47 varieties `linguonnx` maps to a macrolanguage, 27 stay at or above the
-threshold. For those, a variety tag matches nothing. OVOS then discards the
-detection, and the session keeps its previous language.
-`ovos-bidirectional-translation-plugin` is stricter again. It tests the
-detected tag for exact membership of the configured languages, so any variety
-tag fails there.
-
-### When to keep the variety
-
-Set `collapse_varieties: false` when the caller reads the dialect itself, for
-example to log it or to route it. This setting keeps information that the
-default discards. The caller then owns the match against the languages it
-supports.
+---
+[← Prev](index.md) · [Home](index.md) · [Next →](translation.md)
