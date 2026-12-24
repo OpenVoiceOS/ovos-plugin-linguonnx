@@ -111,6 +111,16 @@ if documented.get("lang") != default_lang:
     errors.append(f"configuration.md lang default {documented.get('lang')!r} "
                   f"!= {default_lang!r}")
 print(f"translation keys compared: {len(translate)}")
+translate_defaults = documented
+
+# The key table of the deployment page repeats defaults
+rows = table(ROOT / "docs/deployment.md", "Key")[1]
+for row in rows:
+    key, default = bare(row[0]), bare(row[2])
+    if translate_defaults.get(key) != default:
+        errors.append(f"deployment.md: {key} default {default!r} "
+                      f"!= {translate_defaults.get(key)!r}")
+print(f"deployment defaults compared: {len(rows)}")
 
 # README key table
 rows = table(ROOT / "README.md", "Key")[1]
@@ -121,6 +131,9 @@ for row in rows:
         errors.append(f"README.md: {key!r} is not a {plugin} key")
     elif plugin == "detection" and default != shown(detect[key]):
         errors.append(f"README.md: {key} default {default!r} != {shown(detect[key])!r}")
+    elif plugin == "translation" and default != translate_defaults.get(key):
+        errors.append(f"README.md: {key} default {default!r} "
+                      f"!= {translate_defaults.get(key)!r}")
 print(f"README keys compared: {len(rows)}")
 
 # JSON blocks

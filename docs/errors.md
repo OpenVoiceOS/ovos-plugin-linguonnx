@@ -31,7 +31,7 @@ except RuntimeError as error:
 | `ValueError` | A sentence is longer than the input limit of the model |
 | `ValueError` | A bad config value, such as an unknown model id |
 | `RuntimeError` | The route needs a download larger than `LINGUONNX_MAX_DOWNLOAD_MB` |
-| `RuntimeError` | A model gives no output, or its output reaches `max_new_tokens` |
+| `RuntimeError` | A model gives no output, or its output reaches `max_new_tokens` on the last try. See [Long text](translation.md#long-text) |
 
 The plugin turns the `NoRouteError` of `linguonnx` into `ValueError`, and `DownloadTooLargeError` into `RuntimeError`.
 The other error classes of `linguonnx` are subclasses of these two types, and they pass through.

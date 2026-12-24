@@ -69,10 +69,10 @@ These are the keys that most users change:
 
 | Key | Plugin | Default | Effect |
 |---|---|---|---|
-| `collapse_varieties` | detection | `true` | Reports `ar` for an Arabic variety, and `zh` for a Chinese variety |
+| `collapse_varieties` | detection | `true` | Reports `ar` for an Arabic variety, and `zh` with its script, such as `zh-Hani`, for a Chinese variety |
 | `min_confidence` | detection | `0.0` | Below this score, `detect()` returns `lang` |
 | `max_concurrent_translations` | translation | unset | How many translations run at the same time |
-| `max_model_mb` | translation | `linguonnx` default | The size cap of one model on a route |
+| `max_model_mb` | translation | `2048` | The size cap of one model on a route |
 | `include_noncommercial` | translation | `false` | Adds the models with a non-commercial licence |
 
 [`ovos-translate-server`](https://github.com/OpenVoiceOS/ovos-translate-server) reads other sections of `mycroft.conf`.

@@ -34,6 +34,8 @@ uv pip install --python .venv/bin/python --prerelease=allow -e ".[network]"
 ```
 
 The other checks on a pull request are `opm-check.yml`, `license_check.yml`, `pip_audit.yml`, `repo-health.yml` and `release-preview.yml`.
+`docker.yml` builds the image when a pull request changes `Dockerfile`, `.dockerignore`, `pyproject.toml` or the workflow file.
+`conventional-label.yml` sets the labels.
 
 ## Rules that the tests enforce
 
@@ -46,7 +48,7 @@ Config:
 Behaviour:
 
 - A plugin loads no model when you construct it.
-- A bad `generation` or `threads` value raises `ValueError` at construction.
+- A `generation` that is not a mapping, an unknown key in it, or a bad `threads` value raises `ValueError` at construction.
 - `translate()` raises `ValueError` for no route and `RuntimeError` for a refused download.
 
 ## Traps

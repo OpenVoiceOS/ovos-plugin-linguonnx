@@ -38,7 +38,7 @@ The defaults come from `load_translator` and `GenerationConfig` in `linguonnx`.
 | `models` | unset | A list of model ids. The router uses only these, and the selection filters do not apply |
 | `model` | unset | One model id. It joins `models`. Alone, the router uses only this model |
 | `prefer` | `"fewest_hops"` | `"dedicated"` prefers a model of one language pair, also when that adds a hop |
-| `max_hops` | `2` | The most models on one route. `1` allows no pivot language |
+| `max_hops` | `2` | The most translation models on one route. `1` allows no pivot language. A word converter of the `rules` extra does not count |
 | `pivot_ranking` | `"auto"` | `"phonological"` needs `linguonnx[distance]`. `"table"` uses a fixed table. `"auto"` selects one |
 | `pivot_preference` | `es, en, fr, de, ru, zh, ar` | The pivot languages, in order of preference. Give a list |
 | `max_routes` | `10` | No effect on the plugin. `linguonnx` marks this key as deprecated |

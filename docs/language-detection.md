@@ -71,10 +71,13 @@ A variety tag can fail that comparison, so the plugin reports the macrolanguage 
 | `collapse_varieties` | South Levantine Arabic | Cantonese |
 |---|---|---|
 | `true` | `ar` | `zh-Hani` |
-| `false` | `ajp-Arab` | `yue-Hani` |
+| `false` | `apc` | `yue-Hani` |
+
+The model label `ajp` becomes `apc`, because the language subtag registry replaces `ajp` with `apc`.
 
 Set `false` when your code reads the variety, for example to log it or to route on it.
-Some labels, such as `arb` and `cmn`, give `ar` and `zh` with each setting.
+Some labels give the macrolanguage with each setting.
+`arb` gives `ar`, and `cmn` gives `zh` with its script, such as `zh-Hani`.
 
 ---
 [← Prev](index.md) · [Home](index.md) · [Next →](translation.md)

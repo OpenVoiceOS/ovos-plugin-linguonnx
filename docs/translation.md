@@ -23,7 +23,7 @@ print(sorted(translator.supported_translations("en")))
 | Method or property | Result |
 |---|---|
 | `translate(text, target, source)` | The translated text |
-| `supported_translations(source)` | The targets that have a route from `source` |
+| `supported_translations(source_lang)` | The targets that have a route from `source_lang` |
 | `available_languages` | Each tag that a model on the router reads or writes |
 | `translate_list(data, lang_tgt, lang_src)` | Translates each string of a list |
 | `translate_dict(data, lang_tgt, lang_src)` | Translates each string value of a dictionary |
@@ -51,7 +51,9 @@ With no `internal` and no arguments, the source and the target are the same, so 
 ## Routes
 
 `linguonnx` holds many models, not one large model.
-A request goes through one model, or through two models with a pivot language between them.
+By default, a request goes through one model, or through two models with a pivot language between them.
+A larger `max_hops` allows more models.
+With the `rules` extra, a word converter can run as an extra step that `max_hops` does not count.
 [The routing page of `linguonnx`](https://github.com/TigreGotico/linguonnx/blob/dev/docs/routing.md) gives the rules.
 
 The default selection holds the int8 models and excludes the non-commercial models.
@@ -72,7 +74,9 @@ Without the extra, a `pt-PT` target gets no converter, and `pt-PT` to `pt-BR` ha
 ## Long text
 
 `linguonnx` translates one sentence at a time and joins the results.
-When a sentence reaches `max_new_tokens`, the call raises an error and returns no cut text.
+When the output of a sentence reaches `max_new_tokens`, `linguonnx` tries the sentence again with a block on repeated phrases.
+When the second output also reaches the limit, the call raises an error and returns no cut text.
+When `no_repeat_ngram_size` is not `0`, there is no second try.
 See [Errors](errors.md).
 
 ---
