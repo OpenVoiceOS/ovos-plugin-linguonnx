@@ -26,7 +26,7 @@ except RuntimeError as error:
 
 | You get | Cause |
 |---|---|
-| `ValueError` | No route for the pair. The message names the limit or the filter that blocks it |
+| `ValueError` | No route for the pair. The message can name the limit, the filter or the missing extra that blocks it |
 | `ValueError` | The source and the target are the same language |
 | `ValueError` | A sentence is longer than the input limit of the model |
 | `ValueError` | A bad config value, such as an unknown model id |

@@ -47,7 +47,7 @@ The defaults come from `load_translator` and `GenerationConfig` in `linguonnx`.
 | `exclude_flagged` | `false` | Removes each model that the `linguonnx` quality check flags |
 | `min_chrf` | unset | Removes each model with a measured chrF below this value |
 | `max_model_mb` | `2048` | The size cap of one model, in MB. See [Size cap](#size-cap) |
-| `oversize_fallback` | see [Size cap](#size-cap) | Allows a larger model when no model under the cap serves the pair |
+| `oversize_fallback` | see [Size cap](#size-cap) | Allows a larger model when no route without a quality flag is under the cap |
 | `count_cached_as_free` | the opposite of `oversize_fallback` | A model in the cache passes the cap |
 | `model_cache_size` | `4` | How many loaded models stay in memory |
 | `max_loaded_mb` | unset | The size budget of the loaded models, in MB |
@@ -74,6 +74,10 @@ An unknown key in `generation` raises `ValueError`.
 With no cap of your own, the cap is 2048 MB and `oversize_fallback` is on.
 A pair that no smaller model serves then gets the smallest larger model that does.
 `LINGUONNX_MAX_DOWNLOAD_MB` lowers the default cap when it is below 2048.
+
+The `linguonnx` quality check can flag each route under the cap.
+With `oversize_fallback` on, the pair then gets the smallest larger model that gives a route with no flag.
+If no larger model gives such a route, the pair keeps a flagged route.
 
 A cap that you set, in `max_model_mb` or in `LINGUONNX_MAX_MODEL_MB`, is strict.
 A language that only a larger model covers then has no route.
